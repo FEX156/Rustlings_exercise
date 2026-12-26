@@ -2,10 +2,8 @@
 // work. But this time, the spawned threads need to be in charge of updating a
 // shared value: `JobStatus.jobs_done`
 
-use std::{ thread, time::Duration};
-use std::sync::{Mutex, Arc};
-
-
+use std::{ thread, time::Duration };
+use std::sync::{ Mutex, Arc };
 
 struct JobStatus {
     jobs_done: u32,
@@ -22,7 +20,7 @@ fn main() {
             thread::sleep(Duration::from_millis(250));
 
             // TODO: You must take an action before you update a shared value.
-           status_shared.lock().unwrap().jobs_done += 1;
+            status_shared.lock().unwrap().jobs_done += 1;
         });
         handles.push(handle);
     }
