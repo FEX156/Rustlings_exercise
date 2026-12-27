@@ -41,7 +41,25 @@ enum ParsePersonError {
 impl FromStr for Person {
     type Err = ParsePersonError;
 
-    fn from_str(s: &str) -> Result<Self, Self::Err> {}
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let Some((name, age_str)) = s.split_once(',') else {
+            return Err(self::ParsePersonError::BadLen);
+        };
+
+        if age_str.contains(',') {
+            return Err(self::ParsePersonError::BadLen);
+        }
+
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(self::ParsePersonError::NoName);
+        }
+
+        match age_str.trim().parse::<u8>() {
+            Ok(age) => Ok(Self { name: name.to_string(), age }),
+            Err(e) => Err(self::ParsePersonError::ParseInt(e)),
+        }
+    }
 }
 
 fn main() {
@@ -95,10 +113,7 @@ mod tests {
 
     #[test]
     fn missing_name_and_invalid_age() {
-        assert!(matches!(
-            ",one".parse::<Person>(),
-            Err(NoName | ParseInt(_)),
-        ));
+        assert!(matches!(",one".parse::<Person>(), Err(NoName | ParseInt(_))));
     }
 
     #[test]

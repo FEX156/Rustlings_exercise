@@ -5,7 +5,7 @@
 // https://doc.rust-lang.org/std/convert/trait.TryFrom.html
 
 #![allow(clippy::useless_vec)]
-use std::convert::{TryFrom, TryInto};
+use std::convert::{ TryFrom, TryInto };
 
 #[derive(Debug, PartialEq)]
 struct Color {
@@ -28,22 +28,35 @@ enum IntoColorError {
 impl TryFrom<(i16, i16, i16)> for Color {
     type Error = IntoColorError;
 
-    fn try_from(tuple: (i16, i16, i16)) -> Result<Self, Self::Error> {}
+    fn try_from(tuple: (i16, i16, i16)) -> Result<Self, Self::Error> {
+        let arr: [i16; 3] = tuple.into();
+        arr.try_into()
+    }
 }
 
-// TODO: Array implementation.
 impl TryFrom<[i16; 3]> for Color {
     type Error = IntoColorError;
 
-    fn try_from(arr: [i16; 3]) -> Result<Self, Self::Error> {}
+    fn try_from(arr: [i16; 3]) -> Result<Self, Self::Error> {
+        let [red, green, blue] = arr.map(|c| {
+            u8::try_from(c).map_err(|_| IntoColorError::IntConversion)
+        });
+
+        Ok(Self {
+            red: red?,
+            green: green?,
+            blue: blue?,
+        })
+    }
 }
 
-// TODO: Slice implementation.
-// This implementation needs to check the slice length.
 impl TryFrom<&[i16]> for Color {
     type Error = IntoColorError;
 
-    fn try_from(slice: &[i16]) -> Result<Self, Self::Error> {}
+    fn try_from(slice: &[i16]) -> Result<Self, Self::Error> {
+        let arr: [i16; 3] = slice.try_into().map_err(|_| IntoColorError::BadLen)?;
+        arr.try_into()
+    }
 }
 
 fn main() {
@@ -88,14 +101,11 @@ mod tests {
     fn test_tuple_correct() {
         let c: Result<Color, _> = (183, 65, 14).try_into();
         assert!(c.is_ok());
-        assert_eq!(
-            c.unwrap(),
-            Color {
-                red: 183,
-                green: 65,
-                blue: 14,
-            }
-        );
+        assert_eq!(c.unwrap(), Color {
+            red: 183,
+            green: 65,
+            blue: 14,
+        });
     }
 
     #[test]
@@ -120,14 +130,11 @@ mod tests {
     fn test_array_correct() {
         let c: Result<Color, _> = [183, 65, 14].try_into();
         assert!(c.is_ok());
-        assert_eq!(
-            c.unwrap(),
-            Color {
-                red: 183,
-                green: 65,
-                blue: 14
-            }
-        );
+        assert_eq!(c.unwrap(), Color {
+            red: 183,
+            green: 65,
+            blue: 14,
+        });
     }
 
     #[test]
@@ -153,14 +160,11 @@ mod tests {
         let v = vec![183, 65, 14];
         let c: Result<Color, _> = Color::try_from(&v[..]);
         assert!(c.is_ok());
-        assert_eq!(
-            c.unwrap(),
-            Color {
-                red: 183,
-                green: 65,
-                blue: 14,
-            }
-        );
+        assert_eq!(c.unwrap(), Color {
+            red: 183,
+            green: 65,
+            blue: 14,
+        });
     }
 
     #[test]
